@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan ke Kota Masa Depan</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #a8e6ff, #d4ffea);
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: #2b7a78;
+}
+
+.game-box {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 600px;
+    margin: auto;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 8px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #4CAF50;
+    color: white;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+#scoreBoard {
+    font-size: 18px;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.progress-container {
+    width: 100%;
+    background-color: #ddd;
+    border-radius: 20px;
+    margin: 10px 0;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 20px;
+    background-color: #4CAF50;
+    border-radius: 20px;
+}
+
+.word {
+    display: inline-block;
+    background: #ffcc70;
+    padding: 8px 12px;
+    margin: 5px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.selected {
+    background: #6bcf7f;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚀 Petualangan ke Kota Masa Depan 🌍</h1>
+
+<div id="scoreBoard">Skor: 0</div>
+
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="game-box" id="gameArea">
+</div>
+
+<button onclick="restartGame()" class="hidden" id="restartBtn">Main Lagi 🔄</button>
+
+<script>
+let score = 0;
+let level = 1;
+let progress = 0;
+
+function updateScore(points){
+    score += points;
+    document.getElementById("scoreBoard").innerText = "Skor: " + score;
+}
+
+function updateProgress(){
+    progress += 33;
+    document.getElementById("progressBar").style.width = progress + "%";
+}
+
+function loadLevel1(){
+    document.getElementById("gameArea").innerHTML = `
+    <h2>Level 1 🌟</h2>
+    <p>Besok Raka pergi ke masa depan. Ia berkata:</p>
+    <p><b>"I ____ travel to Mars."</b></p>
+    <button onclick="checkAnswer(this,'will')">will</button>
+    <button onclick="checkAnswer(this,'am')">am</button>
+    <button onclick="checkAnswer(this,'was')">was</button>
+    `;
+}
+
+function checkAnswer(button, answer){
+    if(answer === "will"){
+        alert("Hebat! Kamu siap ke masa depan! 🚀");
+        updateScore(10);
+        updateProgress();
+        level++;
+        loadLevel2();
+    } else {
+        alert("Coba lagi ya!");
+    }
+}
+
+function loadLevel2(){
+    document.getElementById("gameArea").innerHTML = `
+    <h2>Level 2 🌟</h2>
+    <p>Pilih kalimat yang benar:</p>
+    <button onclick="checkLevel2('wrong')">She will plays.</button>
+    <button onclick="checkLevel2('correct')">She will play.</button>
+    <button onclick="checkLevel2('wrong')">She playing.</button>
+    `;
+}
+
+function checkLevel2(answer){
+    if(answer === "correct"){
+        alert("Bagus sekali! 🤖");
+        updateScore(10);
+        updateProgress();
+        level++;
+        loadLevel3();
+    } else {
+        alert("Ups! Coba lagi!");
+    }
+}
+
+let selectedWords = [];
+
+function loadLevel3(){
+    document.getElementById("gameArea").innerHTML = `
+    <h2>Level 3 🌟</h2>
+    <p>Susun kata menjadi kalimat yang benar:</p>
+    <div id="words"></div>
+    <p><b>Kalimat:</b> <span id="sentence"></span></p>
+    <button onclick="checkLevel3()">Periksa Jawaban</button>
+    `;
+
+    let words = ["will", "I", "help", "you"];
+    words.sort(() => Math.random() - 0.5);
+
+    let wordContainer = document.getElementById("words");
+    words.forEach(word => {
+        let span = document.createElement("span");
+        span.innerText = word;
+        span.classList.add("word");
+        span.onclick = function(){
+            selectedWords.push(word);
+            document.getElementById("sentence").innerText = selectedWords.join(" ");
+            span.style.display = "none";
+        };
+        wordContainer.appendChild(span);
+    });
+}
+
+function checkLevel3(){
+    let answer = selectedWords.join(" ");
+    if(answer === "I will help you"){
+        alert("Luar biasa! 🎉");
+        updateScore(10);
+        updateProgress();
+        endGame();
+    } else {
+        alert("Susunan belum tepat. Coba lagi!");
+    }
+}
+
+function endGame(){
+    let message = "";
+    if(score >= 25){
+        message = "🏆 Selamat! Kamu Juara Future Tense!";
+    } else {
+        message = "Permainan selesai!";
+    }
+
+    document.getElementById("gameArea").innerHTML = `<h2>${message}</h2>`;
+    document.getElementById("restartBtn").classList.remove("hidden");
+}
+
+function restartGame(){
+    score = 0;
+    progress = 0;
+    selectedWords = [];
+    document.getElementById("progressBar").style.width = "0%";
+    document.getElementById("restartBtn").classList.add("hidden");
+    updateScore(0);
+    loadLevel1();
+}
+
+loadLevel1();
+</script>
+
+</body>
+</html>
